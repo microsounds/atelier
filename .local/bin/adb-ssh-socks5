@@ -4,11 +4,21 @@
 # stupid mobile data tethering over USB
 # uses adb to forward ssh ports from USB-connected android smartphone running
 # sshd so as to share it's mobile data connection via socks5 proxy without
-# being detected as hotspot/tethering usage by mobile carriers
+# being throttled as hotspot/tethering usage by mobile carriers
+
+# typical setup (very fiddly and not very deterministic!):
+# 1. ensure sshd is already running on port 8022 on Termux
+# 2. ensure you have enabled pubkey authentication or
+#    at least a plaintext password (via passwd) on Termux before starting
+# 3. enable 'Developer Options > USB debugging' on android device
+# 4. accept adb server's pubkey or re-accept it after 7+ days of inactivity
+# 5. ensure File Transfer/MTP mode is enabled when connected over USB
+# 6. just keep re-running this script if any step happens in the wrong order 🤪
 
 # expected ports and addresses
+# force IPv4
 SSHD_PORT='8022'
-PROXY_ADDR='localhost'
+PROXY_ADDR='127.0.0.1'
 PROXY_PORT='1080'
 
 cd $HOME
@@ -22,7 +32,6 @@ if [ "$1" = '-d' ]; then
 	printf '%s\n' 'Changes undone.'
 	exit 0
 fi
-
 
 # makes this script somewhat re-entrant
 patch -p1 --dry-run --forward < "$0.patch" > /dev/null 2>&1 || {
