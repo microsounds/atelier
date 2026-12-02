@@ -133,9 +133,9 @@ _Pictured: Debian stable, a "graphical shell" environment consisting mostly of x
 
 <!-- figure 2: mobile screenshot -->
 <span style="float: right;">
-<a href="https://raw.githubusercontent.com/microsounds/microsounds/master/dotfiles/mobile-scrot.jpg">
-<img alt="mobile scrot" width="125" align="right"
-	src="https://raw.githubusercontent.com/microsounds/microsounds/master/dotfiles/mobile-scrot2.png"/>
+<a href="https://raw.githubusercontent.com/microsounds/microsounds/master/dotfiles/mobile-scrot-2026.png">
+<img alt="mobile scrot" width="170" align="right"
+	src="https://raw.githubusercontent.com/microsounds/microsounds/master/dotfiles/mobile-scrot-2026-exterior.png"/>
 </a>
 </span>
 
