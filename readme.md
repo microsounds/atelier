@@ -141,7 +141,7 @@ _Pictured: Debian stable, a "graphical shell" environment consisting mostly of x
 
 ## Quick start on Termux for Android
 > **NOTE**<br/>
-> _Android-specific functionality depends on features provided by `Termux:API` and `Termux:Widget` add-on apps and must be installed along with Termux.<br/>
+> _Android-specific functionality depends on features provided by `Termux:API`, `Termux:GUI` and `Termux:Widget` add-on apps and must be installed along with Termux.<br/>
 > This is meant to be a lightweight port with modifications, do not initiate a full `post-install`._
 
 1. Install `git`, and bootstrap the system using `git reset --hard` as described above.
@@ -458,6 +458,8 @@ This is an optional add-on to Termux that lets you launch foreground or backgrou
 See the [project page](https://github.com/termux/termux-widget) for documentation and environment notes, it's important to note that scripts launched this way do not source `~/.profile` or `~/.bashrc` like they would running from a Termux instance.
 
 You must give Termux permission to display over other apps via `Settings > Apps > Display over other apps` for this add-on to work properly.
+> **NOTE**<br/>
+> _Android 13+ explicitly blocks this permission toggle for side-loaded apps unless you enable `restricted settings` via Termux's `App Info > Display over other apps > ⋮ overflow menu` in the upper right hand corner._
 
 ### Standard file descriptors
 Shell scripts on Android systems without root access have no access to standard file descriptors `/dev/std{in,out,err}`, use `/proc/self/fd/{0,1,2}` instead.
@@ -512,11 +514,11 @@ To setup your existing OpenSSH keys for fingerprint-based SSH authentication, us
 
 ```
 new_pass="$(termux-ssh-askpass ~/.ssh/id_rsa)"
-ssh-keygen -p -f ~/.ssh/id_rsa -N "$new_pass" -F 'old passphrase'
+ssh-keygen -p -P 'old passphrase' -N "$new_pass" -f ~/.ssh/id_rsa
 ```
 
-#### Errata
-If you're having issues with `git` mistakenly trying to use `termux-ssh-askpass` when performing operations over SSH even though you have already unlocked your keys, eg. cloning from a `ssh://` address, use `unset SSH_ASKPASS_REQUIRE`.
+> **NOTE**<br/>
+> _If you're having issues with `git` attempting to use `termux-ssh-askpass` when performing operations over SSH even though you have already unlocked your keys, eg. cloning from a `ssh://` address, use `unset SSH_ASKPASS_REQUIRE`._
 
 ## `cd`
 * The contents of `$OLDPWD` is preserved across `bash` sessions.
@@ -627,7 +629,7 @@ If lockfiles are enabled, standard `nano` prompts the user if they want to open 
 a terminal `BEL` to the existing `nano` PID holding the lockfile before exiting. If the lockfile is stale, it is silently removed.
 
 > **TIP**<br/>
-> Under normal usage, `urxvt` will mark the existing `nano` instance with `_NET_WM_STATE_DEMANDS_ATTENTION` hints on terminal bell, you can jump to this instance automatically in `dwm` with `Super + u`.
+> _Under normal usage, `urxvt` will mark the existing `nano` instance with `_NET_WM_STATE_DEMANDS_ATTENTION` hints on terminal bell, you can jump to this instance automatically in `dwm` with `Super + u`._
 
 ## `notify-send`
 This particular [`notify-send`](.local/lib/notify-send) implements only `-t` for expiration time in seconds,
