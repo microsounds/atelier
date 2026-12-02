@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 
-# termux-ssh-askpass v0.3
+# termux-ssh-askpass v0.4
 # usage:
 #    termux-ssh-askpass [ prompt text (optional) ] [ /path/to/private.key ]
 # simple drop-in replacement for ssh-askpass that acts as a wrapper script over
@@ -28,6 +28,17 @@ NAME="${0##*/}"
 abort() { echo "[$NAME] $@" 1>&2; exit 1; }
 
 ! is-termux && exit 1
+
+# termux environment regularly lacks $SSH_ASKPASS_PROMPT
+# attempt to serve yes/no prompts and password-only prompts
+case "$1" in
+	*passphrase*) ;;
+	*yes/no*)
+		termux-dialog confirm -t "$NAME confirmation" -i "$1" | jq  -r '.text' \
+			| fgrep -q 'yes' && { echo 'yes'; exit 0; } || exit 1;;
+	*) termux-dialog text -t "$NAME prompt" -i "$1" -p | jq -r '.text' \
+			| grep '.' && exit 0 || exit 1
+esac
 
 # OpenSSH only provides path to private key via first arg only:
 # eg. $SSH_ASKPASS "Enter passphrase for '/path/to/.ssh/id_rsa' (blah blah): "

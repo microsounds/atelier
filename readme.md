@@ -501,6 +501,9 @@ to produce a passphrase from the signed nonce value emitted by the security chip
 Simply put, _this allows for fingerprint-based SSH authentication_, a massive quality of life improvement over entering case-sensitive passphrases on a smartphone.
 
 #### Important considerations
+> **NOTE**<br/>
+> _All OpenSSH prompts will be routed through `termux-ssh-askpass` by default. If your very specific use case isn't covered by yes/no prompts, passphrases or pubkey authentication, use `unset SSH_ASKPASS_REQUIRE` to fallback to TTY prompts._
+
 1. Both the `termux-api` package and the companion add-on app `Termux:API` available from the same place you got Termux are required for this functionality to work.
 2. There is no chance of vendor or device lock-in, as you are not using key material from the security chip as your OpenSSH key.
 	* The nonce value is not important, it's just convenient seed data used to produce a reproducible passphrase that requires your fingerprint to unlock.
@@ -516,9 +519,6 @@ To setup your existing OpenSSH keys for fingerprint-based SSH authentication, us
 new_pass="$(termux-ssh-askpass ~/.ssh/id_rsa)"
 ssh-keygen -p -P 'old passphrase' -N "$new_pass" -f ~/.ssh/id_rsa
 ```
-
-> **NOTE**<br/>
-> _If you're having issues with `git` attempting to use `termux-ssh-askpass` when performing operations over SSH even though you have already unlocked your keys, eg. cloning from a `ssh://` address, use `unset SSH_ASKPASS_REQUIRE`._
 
 ## `cd`
 * The contents of `$OLDPWD` is preserved across `bash` sessions.
