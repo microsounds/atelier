@@ -37,7 +37,7 @@ EOF
 
 # sshfs quick start QR code
 if [ ! -z "$ip" ]; then
-	qrencode -m 2 -t ANSIUTF8 "sshfs -p$port -oreconnect $user@$ip:$int_path /media/sftp_tunnel"
+	qrencode -m 2 -t ANSIUTF8 "sshfs -p$port -oreconnect $ip:$int_path /media/sftp_tunnel"
 	printf '%s\n\n' 'usage (on PC): qr -d | sh -v'
 fi
 
