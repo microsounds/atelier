@@ -40,15 +40,26 @@ patch -p1 --dry-run --forward < "$0.patch" > /dev/null 2>&1 || {
 }
 
 # forward ports from phone and open SSH session
+# ignore changes in device keys, eg. new phone, factory reset, etc.
 adb start-server
 printf '%s\r' 'Waiting for ADB connection over USB...'
 while ! [ $(adb devices -l | wc -l) -gt 2 ]; do sleep 1; done
 {	printf '%s %s\r' 'Forwarding port' "$(adb forward tcp:$SSHD_PORT tcp:$SSHD_PORT)"
 }
 printf '%s\r' "Ensure sshd is running on port $SSHD_PORT"
-autossh -D $PROXY_PORT -p $SSHD_PORT -fnN $PROXY_ADDR
+autossh -M 0 -o 'StrictHostKeyChecking=no' -o 'UserKnownHostsFile=/dev/null' \
+	-D $PROXY_PORT -p $SSHD_PORT -fnN $PROXY_ADDR
 
 # TODO: make this more re-entrant without using flags
 # don't feel like understanding iptables and tunnel devices
 # just patch every config file to use socks5 proxy
-sleep 1 && patch -p1 -r - < "$0.patch"
+sleep 0.1 && patch -p1 -r - < "$0.patch"
+
+# test connection test connection
+printf '%s\r' "Attempting to connect through '$PROXY_ADDR:$PROXY_PORT'"
+for f in $(seq 10); do
+	curl -x "socks5h://$PROXY_ADDR:$PROXY_PORT" -sI -o /dev/null 'https://google.com' \
+		&& echo "Successfully connected through '$PROXY_ADDR:$PROXY_PORT'" && exit 0
+	sleep 1
+done
+echo 'Outbound network connection failed, reverting changes...' && adb-ssh-socks5 -d
